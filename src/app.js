@@ -171,3 +171,36 @@
     filtrar();
   }
 })();
+
+/* Submenú del podcast y vídeo de fondo de grupos */
+(() => {
+  const subs = [...document.querySelectorAll('.sub-btn')];
+  const cerrar = (salvo) => subs.forEach(b => { if (b !== salvo) b.setAttribute('aria-expanded', 'false'); });
+  subs.forEach(b => b.addEventListener('click', ev => {
+    ev.stopPropagation();
+    const abierto = b.getAttribute('aria-expanded') === 'true';
+    cerrar(b); b.setAttribute('aria-expanded', String(!abierto));
+  }));
+  document.addEventListener('click', ev => { if (!ev.target.closest('.sub')) cerrar(); });
+  document.addEventListener('keydown', ev => {
+    if (ev.key !== 'Escape') return;
+    const abierto = subs.find(b => b.getAttribute('aria-expanded') === 'true');
+    if (abierto) { cerrar(); abierto.focus(); }
+  });
+
+  // Vídeo de fondo: solo si no se pide menos movimiento ni ahorro de datos
+  const fondo = document.querySelector('.tv-fondo[data-video]');
+  const ahorro = navigator.connection && navigator.connection.saveData;
+  if (fondo && !ahorro && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const id = fondo.dataset.video;
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&modestbranding=1&playsinline=1&rel=0&disablekb=1&iv_load_policy=3`;
+    f.title = 'Vídeo de la comunidad parroquial (decorativo, sin sonido)';
+    f.allow = 'autoplay; encrypted-media';
+    f.tabIndex = -1;
+    f.setAttribute('aria-hidden', 'true');
+    f.loading = 'eager';
+    f.addEventListener('load', () => setTimeout(() => fondo.classList.add('listo'), 900));
+    fondo.append(f);
+  }
+})();

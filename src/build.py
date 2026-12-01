@@ -11,6 +11,8 @@ RAIZ = Path(__file__).resolve().parents[1]
 SRC, OUT = RAIZ / "src", RAIZ / "docs"
 P = D.PARROQUIA
 AVISOS = json.loads((SRC / "data" / "avisos.json").read_text(encoding="utf-8"))
+import hashlib
+VER = hashlib.sha1(b"".join((SRC / n).read_bytes() for n in ("fuentes.css", "estilos.css", "app.js", "movimiento.js"))).hexdigest()[:8]
 FOTOS = json.loads((SRC / "data" / "fotos.json").read_text(encoding="utf-8"))
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 HOY = dt.date.today().isoformat()
@@ -21,6 +23,16 @@ NAV = [("horarios", "Horarios"), ("sacramentos", "Sacramentos"), ("grupos", "Gru
        ("avisos", "Avisos"), ("parroquia", "La parroquia"), ("contacto", "Contacto")]
 
 ICONOS = {
+    "yt": '<rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="M10 9.5v5l4.5-2.5z"/>',
+    "spotify": '<circle cx="12" cy="12" r="9.5"/><path d="M7.5 9.5c3-1 6.5-.7 9 .8M8 12.6c2.5-.7 5.2-.4 7.3.8M8.6 15.4c1.9-.5 3.9-.3 5.6.6"/>',
+    "ondas": '<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>',
+    "whats": '<path d="M4 20l1.3-4A8.5 8.5 0 1 1 8 18.8z"/><path d="M9.2 9.3c.2 2.8 2.6 5.3 5.5 5.5l1.1-1.4-1.9-1-.9.7a4 4 0 0 1-1.9-1.9l.7-.9-1-1.9z"/>',
+    "chev": '<path d="M6 9l6 6 6-6"/>',
+    "play": '<path d="M8 5.5v13l10.5-6.5z"/>',
+    "cal": '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    "sol": '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    "semana": '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2"/>',
+    "luna": '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
     "flecha": '<path d="M5 12h14M13 6l6 6-6 6"/>',
     "fuera": '<path d="M7 17 17 7M8 7h9v9"/>',
     "tel": '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
@@ -74,6 +86,12 @@ def pagina(ruta, titulo, desc, cuerpo, activa="", extra_head="", portada=False):
         base_404 = ("<script>if(location.hostname.endsWith('.github.io')){const b=document.createElement('base');"
                     "b.href='/'+location.pathname.split('/')[1]+'/';document.head.append(b)}</script>")
     nav = "".join(f'<li><a href="{r}{k}.html"{" aria-current=page" if k == activa else ""}>{t}</a></li>' for k, t in NAV)
+    podcast = (f'<li class="sub"><button type="button" class="sub-btn" aria-expanded="false" aria-controls="sub-podcast">Podcast{ico("chev")}</button>'
+               f'<div class="submenu" id="sub-podcast"><p class="sub-tit">Meditación del día</p>'
+               f'<a href="{P["youtube"]}" rel="noopener" target="_blank"><span class="sub-ico yt">{ico("yt")}</span><span><strong>YouTube</strong><small>Vídeo de la meditación</small></span></a>'
+               f'<a href="{P["spotify"]}" rel="noopener" target="_blank"><span class="sub-ico sp">{ico("spotify")}</span><span><strong>Spotify</strong><small>Escúchala en audio</small></span></a>'
+               f'<a href="{P["ivoox"]}" rel="noopener" target="_blank"><span class="sub-ico iv">{ico("ondas")}</span><span><strong>Charlas de Acción Católica</strong><small>En iVoox</small></span></a></div></li>')
+    nav = nav.replace(f'<li><a href="{r}parroquia.html"', podcast + f'<li><a href="{r}parroquia.html"', 1)
     titulo_full = titulo if portada else f"{titulo} · Santo Cristo de la Misericordia"
     doc = f"""<!doctype html>
 <html lang="es">
@@ -82,7 +100,7 @@ def pagina(ruta, titulo, desc, cuerpo, activa="", extra_head="", portada=False):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(titulo_full)}</title>
 <meta name="description" content="{e(desc)}">
-<meta name="theme-color" content="#172a54">
+<meta name="theme-color" content="#5e1020">
 <meta name="robots" content="noindex">{base_404}
 <meta property="og:type" content="website"><meta property="og:locale" content="es_ES">
 <meta property="og:title" content="{e(titulo_full)}"><meta property="og:description" content="{e(desc)}">
@@ -90,7 +108,7 @@ def pagina(ruta, titulo, desc, cuerpo, activa="", extra_head="", portada=False):
 <link rel="icon" href="{r}assets/img/icono-48.png"><link rel="apple-touch-icon" href="{r}assets/img/icono-180.png">
 <link rel="preload" href="{r}assets/fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{r}assets/fonts/sourcesans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{r}assets/estilos.css">
+<link rel="stylesheet" href="{r}assets/estilos.css?v={VER}">
 <script>try{{if(localStorage.getItem('letra')==='grande')document.documentElement.classList.add('grande')}}catch(e){{}}</script>
 <script type="application/ld+json">{jsonld()}</script>{extra_head}
 </head>
@@ -132,8 +150,8 @@ def pagina(ruta, titulo, desc, cuerpo, activa="", extra_head="", portada=False):
 </nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script src="{r}assets/app.js" defer></script>
-<script src="{r}assets/movimiento.js" defer></script>
+<script src="{r}assets/app.js?v={VER}" defer></script>
+<script src="{r}assets/movimiento.js?v={VER}" defer></script>
 </body>
 </html>
 """
@@ -179,22 +197,41 @@ def tarjeta_aviso(a, r="", nivel="h3"):
 <{nivel}>{e(a['titulo'])}</{nivel}></a></li>"""
 
 
+DIAS_SEM = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
+
+
 def agenda(limite, r=""):
-    filas = ""
+    from datetime import date
+    tarjetas = ""
     for ini, fin, titulo, gid in D.AGENDA:
         if fin < HOY:
             continue
         a1, m1, d1 = map(int, ini.split("-"))
-        _, m2, d2 = map(int, fin.split("-"))
+        a2, m2, d2 = map(int, fin.split("-"))
+        dias = (date(a2, m2, d2) - date(a1, m1, d1)).days + 1
         rango = f"Del {d1} al {d2} de {MESES[m2 - 1]}" if m1 == m2 else f"Del {d1} de {MESES[m1 - 1]} al {d2} de {MESES[m2 - 1]}"
-        mas = f'<a href="{r}grupos.html#{gid}">Información<span class="solo"> sobre {e(titulo)}</span></a>' if gid else \
-              (f'<a href="{r}campamentos.html">Información<span class="solo"> sobre {e(titulo)}</span></a>' if "Campamento" in titulo or "Loyola" in titulo else "")
-        filas += f"""<li data-ini="{ini}" data-fin="{fin}"><span class="fecha" aria-hidden="true"><b>{d1}</b>{MESES[m1 - 1][:3]}</span>
-<div><h3>{e(titulo)}</h3><p>{rango} de {a1}</p></div><div class="acc">{mas}<button type="button" class="ics" data-titulo="{e(titulo)}">Añadir al calendario<span class="solo">: {e(titulo)}</span></button></div></li>"""
-    return f'<ul class="agenda" data-limite="{limite}">{filas}</ul>'
+        if dias == 1:
+            rango = f"{d1} de {MESES[m1 - 1]}"
+        campa = "Campamento" in titulo or "Loyola" in titulo
+        destino = f"grupos.html#{gid}" if gid else ("campamentos.html" if campa else "")
+        mas = f'<a class="ag-mas" href="{r}{destino}">Información<span class="solo"> sobre {e(titulo)}</span>{ico("flecha")}</a>' if destino else ""
+        foto = CARA_GRUPO[gid][0] if gid in CARA_GRUPO else ("montana" if campa else "g-talita" if "Talitha" in titulo else "templo")
+        grupo = next((g["nombre"] for g in D.GRUPOS if g["id"] == gid), "Campamentos" if campa else "Parroquia")
+        dura = f'<span class="ag-dura">{dias} días</span>' if dias > 1 else ""
+        tarjetas += f"""<li class="ag-card" data-ini="{ini}" data-fin="{fin}"><div class="ag-foto">{img(FOTOS_GRUPOS.get(foto, foto), "", r, "(min-width: 900px) 280px, (min-width: 600px) 45vw, 100vw")}
+<span class="ag-fecha" aria-hidden="true"><small>{DIAS_SEM[date(a1, m1, d1).weekday()]}</small><b>{d1}</b>{MESES[m1 - 1][:3]}</span>{dura}</div>
+<div class="ag-cuerpo"><p class="ag-grupo">{e(grupo)}</p><h3>{e(titulo)}</h3><p class="ag-rango">{ico("cal")}{rango} de {a1}</p>
+<div class="acc">{mas}<button type="button" class="ics" data-titulo="{e(titulo)}">{ico("cal")}Añadir al calendario<span class="solo">: {e(titulo)}</span></button></div></div></li>"""
+    return f'<ul class="agenda ag-rejilla" data-limite="{limite}">{tarjetas}</ul>'
 
 
 # ---------------------------------------------------------------- páginas
+def banda_whats(r=""):
+    return (f'<a class="whats-banda" href="{P["whatsapp"]}" rel="noopener" target="_blank"><span class="wb-ico">{ico("whats")}</span>'
+            f'<span class="wb-txt"><strong>Recibe avisos y fechas en tu móvil</strong><small>Únete a la lista de difusión de WhatsApp de la parroquia: solo lo importante.</small></span>'
+            f'<span class="btn btn-claro">Unirme al WhatsApp</span></a>')
+
+
 def inicio():
     r = ""
     quiero = [
@@ -239,13 +276,12 @@ def inicio():
 <section class="seccion"><div class="ancho">
   <div class="sec-cab"><h2>Avisos de la parroquia</h2>{enlace("Todos los avisos", "avisos.html", r)}</div>
   <ul class="avisos destacados">{"".join(tarjeta_aviso(a) for a in AVISOS[:3])}</ul>
-  <p class="whats"><span>Recibe los avisos en el móvil.</span>{enlace("Unirme a la lista de WhatsApp", P["whatsapp"], r, "btn btn-petroleo")}</p>
 </div></section>
 
-<section class="seccion noche"><div class="ancho dos">
-  <div class="intro"><h2>Próximas fechas</h2><p>Retiros, cursillos y campamentos. Las fechas pasadas desaparecen solas.</p>
-    <figure class="intro-foto">{img("custodia", "Custodia con el Santísimo expuesto", r, "(min-width: 860px) 32vw, 100vw")}</figure></div>
-  {agenda(5)}
+<section class="seccion noche"><div class="ancho">
+  {banda_whats(r)}
+  <div class="sec-cab"><h2>Próximas fechas</h2>{enlace("Todas las fechas", "grupos.html#fechas", r)}</div>
+  {agenda(3)}
 </div></section>
 
 <section class="seccion"><div class="ancho">
@@ -288,17 +324,43 @@ def datos_donativo(caritas=False):
 </dl>"""
 
 
+ORACION_GRUPOS = [
+    ("Cada día", "sol", ["Confesiones", "Santo Rosario", "Exposición del Santísimo"]),
+    ("Cada semana", "semana", ["Oración de alabanza", "Acompañando a Jesús", "La Hora de la Pasión"]),
+    ("Cada mes", "luna", ["Rosario de la Aurora", "Comunión reparadora", "Primer viernes de mes", "Adoración de niños", "Adoración Nocturna Española"]),
+]
+SEMANA_GRUPOS = [
+    ("Catequesis", ["Catequesis de Iniciación Cristiana", "LifeTeen · 5º y 6º de Primaria y 1º de ESO", "LifeTeen · 2º, 3º y 4º de ESO", "Grupo Lázaro", "Confirmación de adultos"]),
+    ("Formación y comunidad", ["Aula de Teología", "Grupos de adultos de Acción Católica", "Vida Ascendente", "Reuniones de Emaús", "Coro de adultos"]),
+    ("Servicio", ["Taller de costura", "Cáritas parroquial"]),
+]
+
+
 def horarios():
-    oracion = "".join(f"<div><dt>{e(t)}</dt><dd>{e(x)}</dd></div>" for t, x in D.ORACION)
-    semana = "".join(f'<tr><th scope="row">{e(t)}</th><td>{e(x)}</td></tr>' for t, x in D.SEMANA)
+    ora = dict(D.ORACION)
+    sem = dict(D.SEMANA)
+    assert {t for _, _, l in ORACION_GRUPOS for t in l} == set(ora)
+    assert {t for _, l in SEMANA_GRUPOS for t in l} == set(sem)
+
+    def trozos(x):
+        return "".join(f"<span>{e(p.strip()[:1].upper() + p.strip()[1:])}</span>" for p in x.split(" · "))
+    oracion = "".join(
+        f'<div class="h-col"><h3>{ico(ic)}{t}</h3><ul>' + "".join(f'<li><strong>{e(n)}</strong><p>{e(ora[n])}</p></li>' for n in l) + "</ul></div>"
+        for t, ic, l in ORACION_GRUPOS)
+    semana = "".join(
+        f'<div class="h-cat"><h3>{t}</h3><ul>' + "".join(f'<li><strong>{e(n)}</strong><p class="h-horas">{trozos(sem[n])}</p></li>' for n in l) + "</ul></div>"
+        for t, l in SEMANA_GRUPOS)
+    chips = "".join(f'<a href="#{i}">{t}</a>' for i, t in [("misas", "Misas"), ("oracion", "Confesión y oración"), ("semana", "Actividades de la semana"), ("secretaria", "Secretaría")])
     cuerpo = cabecera("Horarios", "Misas, confesiones, oración y actividades de la semana.", "campana", alt="Campana de bronce junto a una puerta del templo") + f"""
-<section class="seccion"><div class="ancho"><h2>Misas</h2>{tabla_misas()}
-<p class="nota">1 de enero: misa de Año Nuevo a la 1:30. 25 de diciembre: misa del Gallo a las 0:00.</p></div></section>
-<section class="seccion piedra"><div class="ancho dos"><div class="intro"><h2>Confesión y oración</h2><p>El horario puede cambiar en verano, Navidad y Semana Santa.</p>
-<figure class="intro-foto">{img("adoracion", "Una persona reza de rodillas ante el Santísimo", "", "(min-width: 860px) 32vw, 100vw")}</figure></div>
-<dl class="filas">{oracion}</dl></div></section>
-<section class="seccion"><div class="ancho"><h2>La semana en la parroquia</h2><table class="tabla"><tbody>{semana}</tbody></table>
-<p class="nota">Secretaría: de lunes a viernes, de 17:00 a 19:00. Cerrada festivos y del 1 de julio al 31 de agosto.</p></div></section>"""
+<nav class="chips" aria-label="En esta página"><div class="ancho">{chips}</div></nav>
+<section class="seccion" id="misas"><div class="ancho"><div class="sec-cab"><h2>Misas</h2><p class="sec-nota">Templo parroquial y monasterio del Santísimo Sacramento</p></div>{tabla_misas()}
+<div class="fechas-esp"><p>{ico("cal")}<span><strong>1 de enero</strong>Misa de Año Nuevo a la 1:30</span></p><p>{ico("cal")}<span><strong>25 de diciembre</strong>Misa del Gallo a las 0:00</span></p></div></div></section>
+<section class="seccion piedra" id="oracion"><div class="ancho"><div class="sec-cab"><h2>Confesión y oración</h2><p class="sec-nota">Puede cambiar en verano, Navidad y Semana Santa.</p></div>
+<div class="h-cols">{oracion}</div></div></section>
+<section class="seccion" id="semana"><div class="ancho"><div class="sec-cab"><h2>Actividades de la semana</h2>{enlace("Ver todos los grupos", "grupos.html", "")}</div>
+<div class="h-cats">{semana}</div></div></section>
+<section class="seccion piedra" id="secretaria"><div class="ancho"><div class="h-secre"><div><h2>Secretaría</h2><p>De lunes a viernes, de 17:00 a 19:00. Cerrada festivos y del 1 de julio al 31 de agosto.</p></div>
+<p class="botones"><a class="btn btn-rojo" href="tel:{P["tel"]}">{ico("tel")}Llamar al {P["telefono"]}</a><a class="btn btn-linea oscuro" href="mailto:{P["email"]}">Escribir un correo</a></p></div></div></section>"""
     pagina("horarios.html", "Horarios de misa y confesiones",
            "Horarios de misas, confesiones, rosario, adoración y catequesis en la parroquia Santo Cristo de la Misericordia de Boadilla del Monte.", cuerpo, "horarios")
 
@@ -383,11 +445,14 @@ def grupos():
                       f'<p>{INTRO_ETAPA[k]} <span class="etapa-n">{len(lista)} {"grupo" if len(lista) == 1 else "grupos"}</span></p></div>'
                       f'<ul class="g-rejilla">{items}</ul></section>')
     botones = '<button type="button" aria-pressed="true" data-f="todos">Todos</button>' +         "".join(f'<button type="button" aria-pressed="false" data-f="{k}">{n}</button>' for k, n in etapas)
-    cuerpo = cabecera("Grupos", "De los más pequeños a los matrimonios: encuentra tu sitio y escribe a quien lo coordina.", "jovenes", alt="Jóvenes cantando durante un encuentro") + f"""
+    video = "nCb8TmvUHMg"
+    titulo = f"""<section class="titulo-video"><div class="tv-fondo" data-video="{video}">{img("jovenes", "", "", "100vw", "tv-poster", prioridad=True)}</div>
+<div class="ancho tv-in"><p class="tv-pre">Comunidad parroquial</p><h1>Grupos</h1><p>De los más pequeños a los matrimonios: encuentra tu sitio y escribe a quien lo coordina.</p>
+<p class="botones"><a class="btn btn-claro" href="https://www.youtube.com/watch?v={video}" rel="noopener" target="_blank">{ico("play")}Ver el vídeo con sonido</a><a class="btn btn-linea" href="#fechas">Próximas fechas</a></p></div></section>"""
+    cuerpo = titulo + f"""
 <div class="seccion"><div class="ancho"><div class="filtros" role="group" aria-label="Filtrar por edad">{botones}</div>{secciones}
-<div class="g-video"><div><h2>La comunidad parroquial</h2><p>Mira en dos minutos cómo vivimos la fe en Boadilla.</p></div>
-{enlace("Ver el vídeo", "https://youtu.be/nCb8TmvUHMg", "", clase="btn btn-claro")}</div></div></div>
-<section class="seccion noche"><div class="ancho dos"><div class="intro"><h2>Próximas fechas</h2><p>Añádelas a tu calendario.</p></div>{agenda(20)}</div></section>"""
+</div></div>
+<section class="seccion noche" id="fechas"><div class="ancho"><div class="sec-cab"><h2>Próximas fechas</h2><p class="sec-nota">Retiros, cursillos y convivencias. Pulsa «Añadir al calendario» para guardarlas.</p></div>{agenda(20)}</div></section>"""
     pagina("grupos.html", "Grupos y catequesis", "Catequesis, LifeTeen, Light Up, Emaús, Effetá, Bartimeo, Acción Católica, matrimonios y Cáritas en Boadilla del Monte.", cuerpo, "grupos")
 
 
@@ -433,7 +498,7 @@ def parroquia():
                ("entrada", "Entrada principal y atrio"), ("cristo", "Talla del Cristo crucificado"), ("libro", "Misal abierto sobre un atril de madera"),
                ("flores", "Imagen de santa Teresa de Calcuta entre flores"), ("visita", "El obispo conversa con unos niños durante la visita pastoral"),
                ("sacerdotes", "Cuatro sacerdotes de la parroquia")]
-    g = "".join(f"<figure>{img(f, a, '', '(min-width: 760px) 46vw, 100vw')}<figcaption>{a}</figcaption></figure>" for f, a in galeria)
+    g = "".join(f"<figure>{img(f, a, '', '(min-width: 1100px) 280px, (min-width: 640px) 45vw, 100vw')}<figcaption>{a}</figcaption></figure>" for f, a in galeria)
     cuerpo = cabecera("La parroquia", "Nacida en 2001 en la diócesis de Getafe, por petición de su primer obispo.", "patio", alt="Patio de la parroquia con un ciprés y la torre") + f"""
 <section class="seccion"><div class="ancho dos"><div class="intro"><h2>Bienvenido al Santo Cristo</h2></div><div class="prosa">
 <p>La parroquia Santo Cristo de la Misericordia nació en el seno de la diócesis de Getafe, por petición de su primer obispo, don Francisco José Pérez y Fernández Golfín, en el año 2001.</p>
