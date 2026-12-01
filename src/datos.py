@@ -6,7 +6,9 @@ PARROQUIA = {
     "telefono": "+34 91 632 50 69", "tel": "+34916325069",
     "enfermos": "659 027 518", "enfermos_tel": "+34659027518",
     "email": "parrocomisericordia@gmail.com",
-    "mapa": "https://goo.gl/maps/C8YZoxCFDgdqhscLA",
+    "mapa": "https://www.google.com/maps/dir/?api=1&destination=Parroquia+Santo+Cristo+de+la+Misericordia%2C+Calle+Miguel+de+Unamuno+10%2C+28660+Boadilla+del+Monte",
+    # En iPhone/iPad, app.js cambia los enlaces de mapa por Mapas de Apple
+    "mapa_apple": "https://maps.apple.com/?q=Parroquia+Santo+Cristo+de+la+Misericordia&daddr=40.4088586,-3.8984694",
     "whatsapp": "https://chat.whatsapp.com/IDESOoR6EgsAZMokStrDXI",
     "youtube": "https://www.youtube.com/@consejopastoralscm/",
     "spotify": "https://open.spotify.com/show/3db6vsZbJgAVeXQMs1pHb7",

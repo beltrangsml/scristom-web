@@ -124,7 +124,7 @@ def pagina(ruta, titulo, desc, cuerpo, activa="", extra_head="", portada=False):
       <span><strong>Santo Cristo de la Misericordia</strong><small>Parroquia · Boadilla del Monte</small></span></a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">{ico("menu")}<span>Menú</span></button>
     <nav id="menu" aria-label="Principal"><ul>{nav}</ul>
-      <div class="nav-extra"><button class="lupa-btn" type="button" data-raiz="{r}" aria-haspopup="dialog" title="Buscar en la web (Ctrl+K)">{ico("lupa")}<span class="solo">Buscar en la web</span></button><button class="letra" type="button" aria-pressed="false" title="Aumentar el tamaño de la letra">A<b>A</b><span class="solo">Letra grande</span></button>
+      <div class="nav-extra"><button class="lupa-btn" type="button" data-raiz="{r}" data-mapa-apple="{e(P["mapa_apple"])}" aria-haspopup="dialog" title="Buscar en la web (Ctrl+K)">{ico("lupa")}<span class="solo">Buscar en la web</span></button><button class="letra" type="button" aria-pressed="false" title="Aumentar el tamaño de la letra">A<b>A</b><span class="solo">Letra grande</span></button>
       <a class="btn btn-rojo" href="{r}colabora.html">Donar</a></div></nav>
   </div>
 </header>
@@ -592,7 +592,7 @@ def contacto():
 <div><h2>Enfermos</h2><p>Para recibir la comunión en casa:</p><p><a class="grande-fecha" href="tel:{P["enfermos_tel"]}">{P["enfermos"]}</a></p></div></div></section>
 <section class="seccion piedra"><div class="ancho"><div class="mapa" data-src="https://www.openstreetmap.org/export/embed.html?bbox=-3.9047%2C40.4058%2C-3.8927%2C40.4119&amp;layer=mapnik&amp;marker=40.40886%2C-3.89868">
 <button type="button" class="mapa-cargar">{ico("mapa")}<strong>Ver el mapa</strong><small>Se carga OpenStreetMap al pulsar. {P["calle"]}, {P["ciudad"]}</small></button></div>
-<p class="mapa-pie">{enlace("Abrir en Google Maps para ir en coche o en transporte", P["mapa"], r)}</p></div></section>
+<p class="mapa-pie">{enlace("Cómo llegar: abre la app de mapas de tu móvil", P["mapa"], r)}</p></div></section>
 <section class="seccion"><div class="ancho"><h2>Escribe a cada grupo</h2><table class="tabla"><tbody>{filas}</tbody></table></div></section>"""
     pagina("contacto.html", "Contacto y cómo llegar", "Dirección, teléfono, secretaría y correos de los grupos de la parroquia Santo Cristo de la Misericordia.", cuerpo, "contacto")
 

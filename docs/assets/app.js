@@ -352,3 +352,12 @@
     vista.forEach(b => b.addEventListener('click', () => poner(b.dataset.vista)));
   }
 })();
+
+/* Cómo llegar: Mapas de Apple en iPhone/iPad; Google Maps en Android y ordenador */
+(() => {
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const apple = document.querySelector('[data-mapa-apple]')?.dataset.mapaApple;
+  if (!ios || !apple) return;
+  document.querySelectorAll('a[href^="https://www.google.com/maps/dir/"]').forEach(a => { a.href = apple; });
+})();
