@@ -23,6 +23,10 @@ NAV = [("horarios", "Horarios"), ("sacramentos", "Sacramentos"), ("grupos", "Gru
        ("avisos", "Avisos"), ("parroquia", "La parroquia"), ("contacto", "Contacto")]
 
 ICONOS = {
+    "lupa": '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    "cerrar": '<path d="M6 6l12 12M18 6L6 18"/>',
+    "izq": '<path d="M15 5l-7 7 7 7"/>',
+    "der": '<path d="M9 5l7 7-7 7"/>',
     "yt": '<rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="M10 9.5v5l4.5-2.5z"/>',
     "spotify": '<circle cx="12" cy="12" r="9.5"/><path d="M7.5 9.5c3-1 6.5-.7 9 .8M8 12.6c2.5-.7 5.2-.4 7.3.8M8.6 15.4c1.9-.5 3.9-.3 5.6.6"/>',
     "ondas": '<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>',
@@ -120,10 +124,14 @@ def pagina(ruta, titulo, desc, cuerpo, activa="", extra_head="", portada=False):
       <span><strong>Santo Cristo de la Misericordia</strong><small>Parroquia · Boadilla del Monte</small></span></a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">{ico("menu")}<span>Menú</span></button>
     <nav id="menu" aria-label="Principal"><ul>{nav}</ul>
-      <div class="nav-extra"><button class="letra" type="button" aria-pressed="false" title="Aumentar el tamaño de la letra">A<b>A</b><span class="solo">Letra grande</span></button>
+      <div class="nav-extra"><button class="lupa-btn" type="button" data-raiz="{r}" aria-haspopup="dialog" title="Buscar en la web (Ctrl+K)">{ico("lupa")}<span class="solo">Buscar en la web</span></button><button class="letra" type="button" aria-pressed="false" title="Aumentar el tamaño de la letra">A<b>A</b><span class="solo">Letra grande</span></button>
       <a class="btn btn-rojo" href="{r}colabora.html">Donar</a></div></nav>
   </div>
 </header>
+<dialog class="buscador" aria-label="Buscar en la web"><form method="dialog" class="bq-cab" role="search" onsubmit="return false">{ico("lupa")}
+  <label class="solo" for="bq">Buscar</label><input id="bq" type="search" placeholder="Busca misas, grupos, avisos, bautismo…" autocomplete="off">
+  <button type="button" class="bq-cerrar" aria-label="Cerrar">{ico("cerrar")}</button></form>
+  <div class="bq-res" role="status" aria-live="polite"><p class="bq-vacio">Escribe al menos dos letras.</p></div></dialog>
 <main id="contenido">
 {cuerpo}
 </main>
@@ -133,7 +141,7 @@ def pagina(ruta, titulo, desc, cuerpo, activa="", extra_head="", portada=False):
       <p class="pie-nombre">{P["nombre"]}</p><p>Diócesis de Getafe</p></div>
     <div><h2>Dónde estamos</h2><p>{P["calle"]}<br>{P["cp"]} {P["ciudad"]}, {P["provincia"]}</p>
       <p>{enlace("Cómo llegar", P["mapa"], r)}</p></div>
-    <div><h2>Secretaría</h2><p><a href="tel:{P["tel"]}">{P["telefono"]}</a><br><a href="mailto:{P["email"]}">{P["email"]}</a></p>
+    <div><h2>Secretaría</h2><p><a href="tel:{P["tel"]}">{P["telefono"]}</a><br><a href="mailto:{P["email"]}">{P["email"].replace("@", "<wbr>@")}</a></p>
       <p>Lunes a viernes, de 17:00 a 19:00.<br>Cerrada festivos, julio y agosto.</p></div>
     <div><h2>Síguenos</h2><ul class="lista-pie">
       <li><a href="{P["whatsapp"]}" rel="noopener" target="_blank">Avisos por WhatsApp</a></li>
@@ -276,6 +284,14 @@ def inicio():
 <section class="seccion"><div class="ancho">
   <div class="sec-cab"><h2>Avisos de la parroquia</h2>{enlace("Todos los avisos", "avisos.html", r)}</div>
   <ul class="avisos destacados">{"".join(tarjeta_aviso(a) for a in AVISOS[:3])}</ul>
+</div></section>
+
+<section class="seccion piedra"><div class="ancho podcast">
+  <div class="pod-txt"><p class="tv-pre">Podcast</p><h2>Meditación del día</h2><p>Unos minutos de oración para empezar el día, en audio o en vídeo.</p>
+    <p class="botones"><a class="btn btn-linea oscuro" href="{P["youtube"]}" rel="noopener" target="_blank">{ico("yt")}Ver en YouTube</a></p></div>
+  <div class="pod-reproductor" data-src="https://open.spotify.com/embed/show/3db6vsZbJgAVeXQMs1pHb7?utm_source=generator">
+    <button type="button" class="pod-cargar"><span class="pod-ico">{ico("spotify")}</span><span><strong>Escuchar aquí el último episodio</strong>
+    <small>Al pulsar se carga el reproductor de Spotify, que tiene su propia política de privacidad.</small></span><span class="pod-play">{ico("play")}</span></button></div>
 </div></section>
 
 <section class="seccion noche"><div class="ancho">
@@ -452,7 +468,9 @@ def grupos():
     cuerpo = titulo + f"""
 <div class="seccion"><div class="ancho"><div class="filtros" role="group" aria-label="Filtrar por edad">{botones}</div>{secciones}
 </div></div>
-<section class="seccion noche" id="fechas"><div class="ancho"><div class="sec-cab"><h2>Próximas fechas</h2><p class="sec-nota">Retiros, cursillos y convivencias. Pulsa «Añadir al calendario» para guardarlas.</p></div>{agenda(20)}</div></section>"""
+<section class="seccion noche" id="fechas"><div class="ancho"><div class="sec-cab"><h2>Próximas fechas</h2><p class="sec-nota">Retiros, cursillos y convivencias. Pulsa «Añadir al calendario» para guardarlas.</p></div>
+<div class="vista" role="group" aria-label="Cómo ver las fechas"><button type="button" aria-pressed="true" data-vista="tarjetas">Tarjetas</button><button type="button" aria-pressed="false" data-vista="calendario">{ico("cal")}Calendario</button></div>
+<div class="cal-mes" hidden></div>{agenda(20)}</div></section>"""
     pagina("grupos.html", "Grupos y catequesis", "Catequesis, LifeTeen, Light Up, Emaús, Effetá, Bartimeo, Acción Católica, matrimonios y Cáritas en Boadilla del Monte.", cuerpo, "grupos")
 
 
@@ -572,7 +590,10 @@ def contacto():
 <div><h2>Ven</h2><p>{P["calle"]}<br>{P["cp"]} {P["ciudad"]}, {P["provincia"]}</p><p>{enlace("Cómo llegar", P["mapa"], r, "btn btn-petroleo")}</p></div>
 <div><h2>Secretaría</h2><p><a class="grande-fecha" href="tel:{P["tel"]}">{P["telefono"]}</a></p><p>Lunes a viernes, 17:00–19:00. Cerrada festivos, julio y agosto.</p><p>{enlace(P["email"], "mailto:" + P["email"], r)}</p></div>
 <div><h2>Enfermos</h2><p>Para recibir la comunión en casa:</p><p><a class="grande-fecha" href="tel:{P["enfermos_tel"]}">{P["enfermos"]}</a></p></div></div></section>
-<section class="seccion piedra"><div class="ancho"><h2>Escribe a cada grupo</h2><table class="tabla"><tbody>{filas}</tbody></table></div></section>"""
+<section class="seccion piedra"><div class="ancho"><div class="mapa" data-src="https://www.openstreetmap.org/export/embed.html?bbox=-3.9047%2C40.4058%2C-3.8927%2C40.4119&amp;layer=mapnik&amp;marker=40.40886%2C-3.89868">
+<button type="button" class="mapa-cargar">{ico("mapa")}<strong>Ver el mapa</strong><small>Se carga OpenStreetMap al pulsar. {P["calle"]}, {P["ciudad"]}</small></button></div>
+<p class="mapa-pie">{enlace("Abrir en Google Maps para ir en coche o en transporte", P["mapa"], r)}</p></div></section>
+<section class="seccion"><div class="ancho"><h2>Escribe a cada grupo</h2><table class="tabla"><tbody>{filas}</tbody></table></div></section>"""
     pagina("contacto.html", "Contacto y cómo llegar", "Dirección, teléfono, secretaría y correos de los grupos de la parroquia Santo Cristo de la Misericordia.", cuerpo, "contacto")
 
 
@@ -582,9 +603,48 @@ def legales():
     pagina("cookies.html", "Cookies", "Esta web no utiliza cookies de seguimiento.", """<div class="seccion"><div class="ancho lectura prosa"><h1>Cookies</h1>
 <p>Esta web no instala cookies ni usa herramientas de analítica o publicidad, por eso no te interrumpe con un aviso de consentimiento.</p>
 <p>Si activas la letra grande, tu navegador guarda esa preferencia en su almacenamiento local. No sale de tu dispositivo.</p>
-<p>Los enlaces a mapas, YouTube, Spotify, iVoox, WhatsApp y formularios abren sitios de terceros con sus propias políticas.</p></div></div>""")
+<p>Los enlaces a mapas, YouTube, Spotify, iVoox, WhatsApp y formularios abren sitios de terceros con sus propias políticas.</p>
+<h2>Contenidos de terceros dentro de la web</h2>
+<ul><li><strong>Vídeo de la página de Grupos.</strong> Se reproduce desde YouTube en su modo de privacidad mejorada (youtube-nocookie.com), sin sonido. No se carga si tu dispositivo pide reducir el movimiento o ahorrar datos.</li>
+<li><strong>Reproductor del podcast</strong> (portada) y <strong>mapa</strong> (Contacto). No se cargan hasta que pulsas el botón; al hacerlo, Spotify u OpenStreetMap reciben tu visita con sus propias políticas.</li></ul></div></div>""")
     pagina("404.html", "Página no encontrada", "La página no existe.", """<div class="seccion"><div class="ancho lectura"><h1>No encontramos esa página</h1>
 <p>Puede que se haya movido.</p><p class="botones"><a class="btn btn-petroleo" href="index.html">Ir al inicio</a><a class="btn btn-linea oscuro" href="avisos.html">Ver los avisos</a></p></div></div>""")
+
+
+def indice_busqueda():
+    import re as _re
+    sin = lambda h: _re.sub(r"\s+", " ", _re.sub(r"<[^>]+>", " ", h)).strip()
+    I = [("Horarios de misa", "Misas de lunes a domingo, confesiones, rosario y adoración", "horarios.html#misas", "Página"),
+         ("Confesión y oración", "Confesiones, rosario, exposición del Santísimo, adoración nocturna", "horarios.html#oracion", "Horarios"),
+         ("Actividades de la semana", "Catequesis, coro, costura, Cáritas, Emaús", "horarios.html#semana", "Horarios"),
+         ("Secretaría", "Lunes a viernes de 17:00 a 19:00 · " + P["telefono"], "horarios.html#secretaria", "Horarios"),
+         ("Bautismo", "Charla bautismal, solicitud y requisitos", "sacramentos.html#bautismo", "Sacramentos"),
+         ("Primera comunión y catequesis", "Iniciación cristiana de tres años", "sacramentos.html#comunion", "Sacramentos"),
+         ("Confirmación de adultos", "Catequesis los jueves de 21:00 a 22:00", "sacramentos.html#confirmacion", "Sacramentos"),
+         ("Confesión", "Media hora antes de las misas", "sacramentos.html#confesion", "Sacramentos"),
+         ("Matrimonio y cursillos prematrimoniales", "Cursillos de fin de semana y equipo de novios", "sacramentos.html#matrimonio", "Sacramentos"),
+         ("Comunión en casa para enfermos", "Llamar al " + P["enfermos"], "sacramentos.html#enfermos", "Sacramentos"),
+         ("Columbarios", "En el patio de la Virgen María", "sacramentos.html#columbarios", "Sacramentos"),
+         ("Colabora y donativos", "Bizum, transferencia, certificado de donación", "colabora.html", "Página"),
+         ("Cáritas parroquial", "Ayuda a personas necesitadas, voluntariado", "caritas.html", "Página"),
+         ("Campamentos", "Campamentos de verano para niños y jóvenes", "campamentos.html", "Página"),
+         ("La parroquia", "Historia, templos y galería de fotos", "parroquia.html", "Página"),
+         ("Contacto y cómo llegar", P["calle"] + ", " + P["ciudad"] + " · mapa y correos", "contacto.html", "Página"),
+         ("Podcast: Meditación del día", "YouTube, Spotify y charlas de Acción Católica en iVoox", "index.html", "Podcast")]
+    I += [(g["nombre"], g["texto"] + " " + g.get("cuando", ""), f"grupos.html#{g['id']}", "Grupo") for g in D.GRUPOS]
+    I += [(a["titulo"], fecha(a["fecha"], False) + " · " + a["categoria"] + " · " + sin(a["html"])[:160], f"avisos/{a['slug']}.html", "Aviso") for a in AVISOS]
+    SIN = {"horarios.html#misas": "misa misas hora eucaristia domingo",
+           "sacramentos.html#bautismo": "bautizo bautizar bebe niño padrinos",
+           "sacramentos.html#matrimonio": "boda casarse casar novios cursillo prematrimonial",
+           "sacramentos.html#comunion": "comunion primera catequesis niños",
+           "sacramentos.html#confesion": "confesar confesarse perdon",
+           "sacramentos.html#enfermos": "enfermo hospital casa anciano",
+           "sacramentos.html#columbarios": "cenizas difuntos funeral entierro",
+           "colabora.html": "donar donativo dinero bizum iban transferencia",
+           "contacto.html": "telefono direccion mapa llegar correo email",
+           "index.html": "podcast meditacion youtube spotify ivoox audio"}
+    datos = [{"t": t, "d": d, "u": u, "k": k, **({"s": SIN[u]} if u in SIN else {})} for t, d, u, k in I]
+    (OUT / "assets" / "buscar.json").write_text(json.dumps(datos, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 if __name__ == "__main__":
@@ -593,5 +653,6 @@ if __name__ == "__main__":
     (OUT / "assets" / "movimiento.js").write_text((SRC / "movimiento.js").read_text(encoding="utf-8"), encoding="utf-8")
     for f in (inicio, horarios, sacramentos, grupos, avisos, parroquia, colabora, caritas, campamentos, contacto, legales):
         f()
+    indice_busqueda()
     (OUT / ".nojekyll").write_text("")
     print("páginas:", len(list(OUT.rglob("*.html"))))

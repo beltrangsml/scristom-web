@@ -204,3 +204,151 @@
     fondo.append(f);
   }
 })();
+
+/* Mejoras: reproductor y mapa al pulsar, galería ampliable, buscador y calendario mensual */
+(() => {
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const sinAcentos = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // Contenidos de terceros que solo se cargan al pulsar
+  const alPulsar = (caja, boton, titulo, alto) => {
+    if (!caja) return;
+    $(boton, caja).addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = caja.dataset.src; f.title = titulo; f.loading = 'lazy';
+      f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+      f.style.height = alto;
+      caja.replaceChildren(f); caja.classList.add('cargado');
+    });
+  };
+  alPulsar($('.pod-reproductor'), '.pod-cargar', 'Reproductor de Spotify: Meditación del día', '232px');
+  alPulsar($('.mapa'), '.mapa-cargar', 'Mapa de la parroquia en OpenStreetMap', '100%');
+
+  // Galería ampliable
+  const figs = $$('.galeria figure');
+  if (figs.length) {
+    const dlg = document.createElement('dialog');
+    dlg.className = 'visor';
+    dlg.setAttribute('aria-label', 'Foto ampliada');
+    dlg.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure>' +
+      '<button type="button" class="v-cerrar" aria-label="Cerrar">✕</button>' +
+      '<button type="button" class="v-ant" aria-label="Foto anterior">‹</button>' +
+      '<button type="button" class="v-sig" aria-label="Foto siguiente">›</button><p class="v-num"></p>';
+    document.body.append(dlg);
+    let i = 0;
+    const grande = img => {
+      const src = (img.getAttribute('srcset') || '').split(',').map(x => x.trim().split(' ')).sort((a, b) => parseInt(b[1]) - parseInt(a[1]))[0];
+      return src ? src[0] : img.src;
+    };
+    const ver = n => {
+      i = (n + figs.length) % figs.length;
+      const img = $('img', figs[i]);
+      $('img', dlg).src = grande(img); $('img', dlg).alt = img.alt;
+      $('figcaption', dlg).textContent = $('figcaption', figs[i])?.textContent || '';
+      $('.v-num', dlg).textContent = `${i + 1} / ${figs.length}`;
+    };
+    figs.forEach((f, n) => {
+      f.tabIndex = 0; f.setAttribute('role', 'button');
+      f.setAttribute('aria-label', 'Ampliar: ' + ($('figcaption', f)?.textContent || 'foto'));
+      const abrir = () => { ver(n); dlg.showModal(); };
+      f.addEventListener('click', abrir);
+      f.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abrir(); } });
+    });
+    $('.v-cerrar', dlg).addEventListener('click', () => dlg.close());
+    $('.v-ant', dlg).addEventListener('click', () => ver(i - 1));
+    $('.v-sig', dlg).addEventListener('click', () => ver(i + 1));
+    dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
+    dlg.addEventListener('keydown', ev => { if (ev.key === 'ArrowLeft') ver(i - 1); if (ev.key === 'ArrowRight') ver(i + 1); });
+    let x0 = null;
+    dlg.addEventListener('touchstart', ev => { x0 = ev.touches[0].clientX; }, { passive: true });
+    dlg.addEventListener('touchend', ev => { if (x0 === null) return; const dx = ev.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) ver(i + (dx < 0 ? 1 : -1)); x0 = null; });
+  }
+
+  // Buscador general
+  const bq = $('.buscador'), lupa = $('.lupa-btn');
+  if (bq && lupa) {
+    const raiz = lupa.dataset.raiz || '';
+    const input = $('#bq', bq), res = $('.bq-res', bq);
+    let indice = null;
+    const cargar = () => indice || (indice = fetch(raiz + 'assets/buscar.json').then(r => r.json())
+      .then(d => d.map(x => ({ ...x, n: sinAcentos(x.t + ' ' + x.d + ' ' + x.k + ' ' + (x.s || '')) }))).catch(() => []));
+    const abrir = () => { cargar(); bq.showModal(); input.focus(); input.select(); };
+    lupa.addEventListener('click', abrir);
+    $('.bq-cerrar', bq).addEventListener('click', () => bq.close());
+    bq.addEventListener('click', ev => { if (ev.target === bq) bq.close(); });
+    document.addEventListener('keydown', ev => {
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); abrir(); }
+    });
+    const pinta = async () => {
+      const q = sinAcentos(input.value.trim());
+      if (q.length < 2) { res.innerHTML = '<p class="bq-vacio">Escribe al menos dos letras.</p>'; return; }
+      const datos = await cargar();
+      const terms = q.split(/\s+/);
+      const hits = datos.map(x => {
+        if (!terms.every(t => x.n.includes(t))) return null;
+        const tt = sinAcentos(x.t);
+        let p = terms.reduce((s, t) => s + (tt.includes(t) ? 10 : 1), 0);
+        if (tt.startsWith(terms[0])) p += 5;
+        if (x.k !== 'Aviso') p += 3;
+        return [p, x];
+      }).filter(Boolean).sort((a, b) => b[0] - a[0]).slice(0, 12);
+      res.innerHTML = hits.length
+        ? '<ul>' + hits.map(([, x]) => `<li><a href="${raiz}${x.u}"><span class="bq-tipo">${esc(x.k)}</span><strong>${esc(x.t)}</strong><small>${esc(x.d.slice(0, 120))}</small></a></li>`).join('') + '</ul>'
+        : `<p class="bq-vacio">No hay resultados para «${esc(input.value.trim())}». Prueba con otra palabra o llama a secretaría.</p>`;
+    };
+    input.addEventListener('input', pinta);
+    input.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter') { const a = $('.bq-res a', bq); if (a) location.href = a.href; }
+    });
+  }
+
+  // Calendario mensual en Grupos
+  const caja = $('.cal-mes'), vista = $$('.vista button');
+  if (caja && vista.length) {
+    const lista = caja.nextElementSibling;
+    const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    const pad = n => String(n).padStart(2, '0');
+    const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const eventos = () => $$('.ag-card', lista).map(li => ({ ini: li.dataset.ini, fin: li.dataset.fin, t: $('h3', li).textContent, li }));
+    const hoy = new Date();
+    let y = hoy.getFullYear(), m = hoy.getMonth();
+    const ev0 = eventos()[0];
+    if (ev0) { const d = new Date(ev0.ini + 'T12:00:00'); if (d > hoy) { y = d.getFullYear(); m = d.getMonth(); } }
+    const dibuja = () => {
+      const evs = eventos();
+      const primero = new Date(y, m, 1), dias = new Date(y, m + 1, 0).getDate();
+      const hueco = (primero.getDay() + 6) % 7;
+      let celdas = '';
+      for (let k = 0; k < hueco; k++) celdas += '<div class="cm-dia cm-fuera" aria-hidden="true"></div>';
+      for (let d = 1; d <= dias; d++) {
+        const f = `${y}-${pad(m + 1)}-${pad(d)}`;
+        const aqui = evs.filter(e => e.ini <= f && f <= e.fin);
+        const chips = aqui.map(e => `<button type="button" class="cm-ev${e.ini === f ? ' cm-ini' : ''}" data-ini="${e.ini}" title="${esc(e.t)}">${esc(e.t)}</button>`).join('');
+        celdas += `<div class="cm-dia${f === iso(hoy) ? ' cm-hoy' : ''}${aqui.length ? ' cm-con' : ''}"><span class="cm-n">${d}</span>${chips}</div>`;
+      }
+      const delMes = evs.filter(e => e.ini.slice(0, 7) === `${y}-${pad(m + 1)}` || (e.ini.slice(0, 7) < `${y}-${pad(m + 1)}` && e.fin.slice(0, 7) >= `${y}-${pad(m + 1)}`));
+      caja.innerHTML = `<div class="cm-cab"><button type="button" class="cm-nav" data-d="-1" aria-label="Mes anterior">‹</button>
+        <h3 aria-live="polite">${MES[m]} ${y}</h3><button type="button" class="cm-nav" data-d="1" aria-label="Mes siguiente">›</button></div>
+        <div class="cm-sem" aria-hidden="true">${['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].map(x => `<span>${x}</span>`).join('')}</div>
+        <div class="cm-rejilla">${celdas}</div>
+        <p class="cm-resumen">${delMes.length ? delMes.length + (delMes.length === 1 ? ' actividad' : ' actividades') + ' este mes' : 'No hay actividades este mes'}</p>`;
+      $$('.cm-nav', caja).forEach(b => b.addEventListener('click', () => { m += +b.dataset.d; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } dibuja(); }));
+      $$('.cm-ev', caja).forEach(b => b.addEventListener('click', () => {
+        const e = evs.find(x => x.ini === b.dataset.ini && x.t === b.title);
+        if (!e) return;
+        poner('tarjetas');
+        e.li.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        e.li.classList.add('ag-resalta'); setTimeout(() => e.li.classList.remove('ag-resalta'), 2200);
+      }));
+    };
+    const poner = v => {
+      vista.forEach(b => b.setAttribute('aria-pressed', b.dataset.vista === v));
+      caja.hidden = v !== 'calendario'; lista.hidden = v === 'calendario';
+      if (v === 'calendario') dibuja();
+      if (window.ScrollTrigger) ScrollTrigger.refresh();
+    };
+    vista.forEach(b => b.addEventListener('click', () => poner(b.dataset.vista)));
+  }
+})();

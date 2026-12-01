@@ -31,7 +31,7 @@
   if (h1) gsap.from(h1, { y: 26, autoAlpha: 0, duration: 1, ease: curva });
 
   // Aparición al hacer scroll, en grupos escalonados
-  const sel = '.g-card, .etapa-cab, .ag-card, .whats-banda, .h-col, .h-cat, .h-secre, .galeria figure, .fechas-esp, .sec-cab, .intro > *, .quiero li, .dia, .aviso, .tres > div, .intro-foto, .misas + *, .pie .ancho:not(.pie-legal) > *, main section .ancho > h2, main section .ancho > p';
+  const sel = '.pod-txt, .pod-reproductor, .mapa, .g-card, .etapa-cab, .ag-card, .whats-banda, .h-col, .h-cat, .h-secre, .galeria figure, .fechas-esp, .sec-cab, .intro > *, .quiero li, .dia, .aviso, .tres > div, .intro-foto, .misas + *, .pie .ancho:not(.pie-legal) > *, main section .ancho > h2, main section .ancho > p';
   const items = gsap.utils.toArray(sel).filter(el => !el.closest('.heroe'));
   gsap.set(items, { autoAlpha: 0, y: 40 });
   let ultimo = 0, enGrupo = 0;
