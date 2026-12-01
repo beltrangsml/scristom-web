@@ -13,7 +13,7 @@
 <link rel="icon" href="assets/img/icono-48.png"><link rel="apple-touch-icon" href="assets/img/icono-180.png">
 <link rel="preload" href="assets/fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/sourcesans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/estilos.css?v=4d57caf8">
+<link rel="stylesheet" href="assets/estilos.css?v=cb314ba8">
 <script>try{if(localStorage.getItem('letra')==='grande')document.documentElement.classList.add('grande')}catch(e){}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CatholicChurch", "name": "Parroquia Santo Cristo de la Misericordia", "telephone": "+34916325069", "email": "parrocomisericordia@gmail.com", "url": "https://www.scristom.es", "address": {"@type": "PostalAddress", "streetAddress": "C/ Miguel de Unamuno, 10", "postalCode": "28660", "addressLocality": "Boadilla del Monte", "addressRegion": "Madrid", "addressCountry": "ES"}}</script>
 <script type="application/json" id="misas">{"misas": [{"dias": [1, 2, 3, 4, 5], "hora": "08:00", "lugar": "Monasterio del Santísimo Sacramento"}, {"dias": [1, 2, 3, 4, 5], "hora": "18:30", "lugar": "Parroquia", "verano": false}, {"dias": [1, 2, 3, 4, 5], "hora": "20:30", "lugar": "Parroquia"}, {"dias": [6], "hora": "08:00", "lugar": "Monasterio del Santísimo Sacramento"}, {"dias": [6], "hora": "10:30", "lugar": "Parroquia", "verano": false}, {"dias": [6], "hora": "20:30", "lugar": "Parroquia"}, {"dias": [0], "hora": "10:00", "lugar": "Monasterio del Santísimo Sacramento"}, {"dias": [0], "hora": "11:00", "lugar": "Parroquia", "nota": "Misa de niños"}, {"dias": [0], "hora": "12:30", "lugar": "Parroquia"}, {"dias": [0], "hora": "13:30", "lugar": "Parroquia", "verano": false}, {"dias": [0], "hora": "20:30", "lugar": "Parroquia"}], "festivos": ["01-01", "01-06", "05-01", "08-15", "10-12", "11-01", "12-06", "12-08", "12-25"], "extras": {"12-25": {"hora": "00:00", "lugar": "Parroquia", "nota": "Misa del Gallo"}, "01-01": {"hora": "01:30", "lugar": "Parroquia", "nota": "Misa de Año Nuevo"}}}</script>
@@ -60,14 +60,14 @@
 
 <section class="seccion piedra" aria-labelledby="h-misas"><div class="ancho">
   <div class="sec-cab"><h2 id="h-misas">Horarios de misa</h2><a class="mas" href="horarios.html">Confesiones, rosario y adoración<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-  <div class="misas"><div class="dia" data-dia="1"><h3>Lunes a viernes</h3><ul><li><time>8:00</time><span>Monasterio</span></li><li><time>18:30</time><span>no en verano</span></li><li><time>20:30</time><span></span></li></ul></div><div class="dia" data-dia="6"><h3>Sábados</h3><ul><li><time>8:00</time><span>Monasterio</span></li><li><time>10:30</time><span>no en verano</span></li><li><time>20:30</time><span></span></li></ul></div><div class="dia" data-dia="0"><h3>Domingos y festivos</h3><ul><li><time>10:00</time><span>Monasterio</span></li><li><time>11:00</time><span>Misa de niños</span></li><li><time>12:30</time><span></span></li><li><time>13:30</time><span>no en verano</span></li><li><time>20:30</time><span></span></li></ul></div></div>
+  <div class="misas-tabs" role="tablist" aria-label="Día de la semana"><button type="button" role="tab" aria-selected="false" data-dia="1">Lun–Vie</button><button type="button" role="tab" aria-selected="false" data-dia="6">Sábado</button><button type="button" role="tab" aria-selected="false" data-dia="0">Domingo</button></div><div class="misas"><div class="dia" data-dia="1"><h3>Lunes a viernes</h3><ul><li><time>8:00</time><span>Monasterio</span></li><li><time>18:30</time><span>no en verano</span></li><li><time>20:30</time><span></span></li></ul></div><div class="dia" data-dia="6"><h3>Sábados</h3><ul><li><time>8:00</time><span>Monasterio</span></li><li><time>10:30</time><span>no en verano</span></li><li><time>20:30</time><span></span></li></ul></div><div class="dia" data-dia="0"><h3>Domingos y festivos</h3><ul><li><time>10:00</time><span>Monasterio</span></li><li><time>11:00</time><span>Misa de niños</span></li><li><time>12:30</time><span></span></li><li><time>13:30</time><span>no en verano</span></li><li><time>20:30</time><span></span></li></ul></div></div>
 <p class="nota">Del 1 de julio al 7 de septiembre se suprimen las misas marcadas «no en verano». El monasterio es el del Santísimo Sacramento.
 En Navidad, Semana Santa y otras fechas el horario puede cambiar: consulta los avisos.</p>
 </div></section>
 
 <section class="seccion"><div class="ancho">
   <div class="sec-cab"><h2>Avisos de la parroquia</h2><a class="mas" href="avisos.html">Todos los avisos<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-  <ul class="avisos destacados"><li class="aviso" data-cat="Catequesis" data-t="inscripción lifeteen 2026/27">
+  <ul data-carrusel class="avisos destacados"><li class="aviso" data-cat="Catequesis" data-t="inscripción lifeteen 2026/27">
 <a href="avisos/inscripcion-lifeteen-2026-27.html"><span class="aviso-foto"><img class="" src="assets/img/a-inscripcion-lifeteen-2026-27-834.webp" srcset="assets/img/a-inscripcion-lifeteen-2026-27-480.webp 480w, assets/img/a-inscripcion-lifeteen-2026-27-834.webp 834w" sizes="(min-width: 900px) 30vw, 100vw" width="834" height="494" alt="" loading="lazy" decoding="async"></span>
 <span class="aviso-meta"><time datetime="2026-09-01">1 de septiembre de 2026</time> · Catequesis</span>
 <h3>Inscripción LifeTeen 2026/27</h3></a></li><li class="aviso" data-cat="Catequesis" data-t="inscripciones catequesis de iniciación cristiana 2026-2027">
@@ -90,7 +90,7 @@ En Navidad, Semana Santa y otras fechas el horario puede cambiar: consulta los a
 <section class="seccion noche"><div class="ancho">
   <a class="whats-banda" href="https://chat.whatsapp.com/IDESOoR6EgsAZMokStrDXI" rel="noopener" target="_blank"><span class="wb-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8.5 8.5 0 1 1 8 18.8z"/><path d="M9.2 9.3c.2 2.8 2.6 5.3 5.5 5.5l1.1-1.4-1.9-1-.9.7a4 4 0 0 1-1.9-1.9l.7-.9-1-1.9z"/></svg></span><span class="wb-txt"><strong>Recibe avisos y fechas en tu móvil</strong><small>Únete a la lista de difusión de WhatsApp de la parroquia: solo lo importante.</small></span><span class="btn btn-claro">Unirme al WhatsApp</span></a>
   <div class="sec-cab"><h2>Próximas fechas</h2><a class="mas" href="grupos.html#fechas">Todas las fechas<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-  <ul class="agenda ag-rejilla" data-limite="3"><li class="ag-card" data-ini="2026-12-11" data-fin="2026-12-13"><div class="ag-foto"><img class="" src="assets/img/g-oracion-900.webp" srcset="assets/img/g-oracion-480.webp 480w, assets/img/g-oracion-900.webp 900w" sizes="(min-width: 900px) 280px, (min-width: 600px) 45vw, 100vw" width="1200" height="900" alt="" loading="lazy" decoding="async">
+  <ul class="agenda ag-rejilla" data-carrusel data-limite="3"><li class="ag-card" data-ini="2026-12-11" data-fin="2026-12-13"><div class="ag-foto"><img class="" src="assets/img/g-oracion-900.webp" srcset="assets/img/g-oracion-480.webp 480w, assets/img/g-oracion-900.webp 900w" sizes="(min-width: 900px) 280px, (min-width: 600px) 45vw, 100vw" width="1200" height="900" alt="" loading="lazy" decoding="async">
 <span class="ag-fecha" aria-hidden="true"><small>vie</small><b>11</b>dic</span><span class="ag-dura">3 días</span></div>
 <div class="ag-cuerpo"><p class="ag-grupo">Bartimeo</p><h3>Retiro Bartimeo</h3><p class="ag-rango"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Del 11 al 13 de diciembre de 2026</p>
 <div class="acc"><a class="ag-mas" href="grupos.html#bartimeo">Información<span class="solo"> sobre Retiro Bartimeo</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button type="button" class="ics" data-titulo="Retiro Bartimeo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Añadir al calendario<span class="solo">: Retiro Bartimeo</span></button></div></div></li><li class="ag-card" data-ini="2026-12-16" data-fin="2026-12-17"><div class="ag-foto"><img class="" src="assets/img/templo-1100.webp" srcset="assets/img/templo-640.webp 640w, assets/img/templo-1100.webp 1100w, assets/img/templo-1800.webp 1800w" sizes="(min-width: 900px) 280px, (min-width: 600px) 45vw, 100vw" width="1800" height="1200" alt="" loading="lazy" decoding="async">
@@ -143,7 +143,7 @@ En Navidad, Semana Santa y otras fechas el horario puede cambiar: consulta los a
 
 <section class="seccion"><div class="ancho">
   <div class="sec-cab"><h2>Una comunidad para cada edad</h2><a class="mas" href="grupos.html">Ver todos los grupos<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-  <div class="edades">
+  <div data-carrusel class="edades">
     <a href="grupos.html#ninos"><img class="" src="assets/img/san-cristobal-1100.webp" srcset="assets/img/san-cristobal-640.webp 640w, assets/img/san-cristobal-1100.webp 1100w, assets/img/san-cristobal-1800.webp 1800w" sizes="(min-width: 760px) 32vw, 100vw" width="1800" height="1200" alt="" loading="lazy" decoding="async"><h3>Niños</h3><p>Iniciación Cristiana y Grupo Lázaro.</p></a>
     <a href="grupos.html#jovenes"><img class="" src="assets/img/jovenes-1100.webp" srcset="assets/img/jovenes-640.webp 640w, assets/img/jovenes-1100.webp 1100w, assets/img/jovenes-1800.webp 1800w" sizes="(min-width: 760px) 32vw, 100vw" width="1800" height="1200" alt="" loading="lazy" decoding="async"><h3>Jóvenes</h3><p>LifeTeen, Light Up, Bartimeo, Effetá y Nicodemo.</p></a>
     <a href="grupos.html#adultos"><img class="" src="assets/img/mision-1100.webp" srcset="assets/img/mision-640.webp 640w, assets/img/mision-1100.webp 1100w, assets/img/mision-1800.webp 1800w" sizes="(min-width: 760px) 32vw, 100vw" width="1800" height="1200" alt="" loading="lazy" decoding="async"><h3>Adultos y familias</h3><p>Emaús, Acción Católica, matrimonios, novios y Cáritas.</p></a>
@@ -162,7 +162,7 @@ En Navidad, Semana Santa y otras fechas el horario puede cambiar: consulta los a
     <p class="botones"><a class="btn btn-rojo" href="colabora.html">Formas de colaborar</a></p></div>
 </div></section>
 
-<section class="seccion"><div class="ancho tres">
+<section class="seccion"><div class="ancho tres" data-carrusel>
   <div><h2>Reza con nosotros</h2><p>La meditación del día y las charlas, donde las escuches.</p><ul class="enlaces">
     <li><a class="mas" href="https://www.youtube.com/@consejopastoralscm/" rel=noopener target=_blank>Meditaciones en YouTube<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li><li><a class="mas" href="https://open.spotify.com/show/3db6vsZbJgAVeXQMs1pHb7" rel=noopener target=_blank>Meditación en Spotify<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li><li><a class="mas" href="https://www.ivoox.com/podcast-accion-catolica-scm-boadilla_sq_f11361514_1.html" rel=noopener target=_blank>Charlas de Acción Católica<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li></ul></div>
   <div><h2>Seminario</h2><p>En el seminario de Getafe hay 5 chicos de la parroquia. Acompáñalos con tu oración.</p><ul class="enlaces"><li><a class="mas" href="https://www.seminariodegetafe.es/" rel=noopener target=_blank>Web del seminario<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li></ul></div>
@@ -193,7 +193,7 @@ En Navidad, Semana Santa y otras fechas el horario puede cambiar: consulta los a
 </nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script src="assets/app.js?v=4d57caf8" defer></script>
-<script src="assets/movimiento.js?v=4d57caf8" defer></script>
+<script src="assets/app.js?v=cb314ba8" defer></script>
+<script src="assets/movimiento.js?v=cb314ba8" defer></script>
 </body>
 </html>

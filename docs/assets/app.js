@@ -60,7 +60,7 @@
   };
 
   // Próxima misa
-  const datos = $('#misas');
+  const datos = $('script#misas');
   if (datos) {
     const { misas, festivos, extras } = JSON.parse(datos.textContent);
     const nombres = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -360,4 +360,93 @@
   const apple = document.querySelector('[data-mapa-apple]')?.dataset.mapaApple;
   if (!ios || !apple) return;
   document.querySelectorAll('a[href^="https://www.google.com/maps/dir/"]').forEach(a => { a.href = apple; });
+})();
+
+/* Móvil: cabecera que se esconde, pestañas de misas, «hoy», grupos compactos y carruseles */
+(() => {
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const movil = matchMedia('(max-width: 860px)');
+
+  // 1. Cabecera: se oculta al bajar y vuelve al subir
+  const cab = $('.cab'), menu = $('#menu');
+  let ultY = scrollY, acum = 0;
+  addEventListener('scroll', () => {
+    const y = scrollY, d = y - ultY; ultY = y;
+    if (!movil.matches || menu?.classList.contains('abierto') || $('.sub-btn[aria-expanded="true"]')) { cab.classList.remove('oculta'); document.documentElement.classList.remove('sin-cab'); return; }
+    acum = Math.sign(d) === Math.sign(acum) ? acum + d : d;
+    if (y < 90 || acum < -40) { cab.classList.remove('oculta'); document.documentElement.classList.remove('sin-cab'); }
+    else if (acum > 30) { cab.classList.add('oculta'); document.documentElement.classList.add('sin-cab'); }
+  }, { passive: true });
+  cab.addEventListener('focusin', () => { cab.classList.remove('oculta'); document.documentElement.classList.remove('sin-cab'); });
+
+  // Hora de Madrid
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date()).map(x => [x.type, x.value]));
+  const ahoraMin = (+p.hour) * 60 + (+p.minute);
+  const diaSem = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[p.weekday];
+
+  // 2 y 7. Misas: pestañas en móvil, abiertas en el día de hoy; pasadas atenuadas y la siguiente destacada
+  $$('.misas').forEach(misas => {
+    const tabs = misas.previousElementSibling?.classList.contains('misas-tabs') ? $$('button', misas.previousElementSibling) : [];
+    const colHoy = $('.dia.hoy', misas)?.dataset.dia ?? String(diaSem === 0 || diaSem === 6 ? diaSem : 1);
+    $(`.dia[data-dia="${colHoy}"]`, misas)?.classList.add('hoy');
+    const elegir = d => {
+      tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.dia === d));
+      $$('.dia', misas).forEach(c => c.classList.toggle('activa', c.dataset.dia === d));
+    };
+    if (tabs.length) {
+      misas.classList.add('con-tabs');
+      tabs.forEach(b => {
+        if (b.dataset.dia === colHoy) { b.classList.add('es-hoy'); b.title = 'Hoy'; }
+        b.addEventListener('click', () => elegir(b.dataset.dia));
+      });
+      elegir(colHoy);
+    }
+    const col = $(`.dia[data-dia="${colHoy}"]`, misas);
+    let marcada = false;
+    $$('li', col).forEach(li => {
+      const t = li.querySelector('time')?.textContent.trim().split(':');
+      if (!t) return;
+      const min = (+t[0]) * 60 + (+t[1]);
+      if (min < ahoraMin) li.classList.add('pasada');
+      else if (!marcada) { li.classList.add('siguiente'); marcada = true; }
+    });
+  });
+
+  // 3. Grupos compactos: «Ver más»
+  $$('.g-mas').forEach(b => b.addEventListener('click', () => {
+    const card = b.closest('.g-card'), abre = !card.classList.contains('abierta');
+    card.classList.toggle('abierta', abre);
+    b.setAttribute('aria-expanded', abre);
+    b.firstChild.textContent = abre ? 'Ver menos' : 'Ver más';
+    if (window.ScrollTrigger) ScrollTrigger.refresh();
+  }));
+
+  // 6. Filtro de grupos fijo (marca para la transición de la cabecera)
+  $('.filtros')?.classList.add('filtros-fijos');
+  // Al filtrar, subir al principio de la lista
+  $$('.filtros button[data-f]').forEach(b => b.addEventListener('click', () => {
+    if (!movil.matches) return;
+    const destino = $('.etapa:not([hidden])');
+    if (destino) scrollTo({ top: destino.getBoundingClientRect().top + scrollY - 140, behavior: 'smooth' });
+  }));
+
+  // 4. Carruseles: puntos de posición
+  $$('[data-carrusel]').forEach(car => {
+    const items = () => [...car.children].filter(x => !x.hidden);
+    const puntos = document.createElement('div');
+    puntos.className = 'carrusel-puntos'; puntos.setAttribute('aria-hidden', 'true');
+    car.after(puntos);
+    const pinta = () => {
+      const n = items().length;
+      if (puntos.children.length !== n) puntos.innerHTML = '<span></span>'.repeat(n);
+      const ancho = items()[0]?.getBoundingClientRect().width || 1;
+      const i = Math.round(car.scrollLeft / (ancho + 14));
+      [...puntos.children].forEach((s, k) => s.classList.toggle('activo', k === Math.min(i, n - 1)));
+    };
+    car.addEventListener('scroll', pinta, { passive: true });
+    addEventListener('resize', pinta);
+    setTimeout(pinta, 300);
+  });
 })();

@@ -191,7 +191,9 @@ def tabla_misas():
             detalle = " · ".join(x for x in marcas if x)
             filas += f'<li><time>{m["hora"].lstrip("0")}</time><span>{e(detalle)}</span></li>'
         cols.append(f'<div class="dia" data-dia="{dia}"><h3>{nombre}</h3><ul>{filas}</ul></div>')
-    return f"""<div class="misas">{"".join(cols)}</div>
+    pestanas = "".join(f'<button type="button" role="tab" aria-selected="false" data-dia="{d}">{n}</button>'
+                       for n, d in [("Lun–Vie", 1), ("Sábado", 6), ("Domingo", 0)])
+    return f"""<div class="misas-tabs" role="tablist" aria-label="Día de la semana">{pestanas}</div><div class="misas">{"".join(cols)}</div>
 <p class="nota">Del 1 de julio al 7 de septiembre se suprimen las misas marcadas «no en verano». El monasterio es el del Santísimo Sacramento.
 En Navidad, Semana Santa y otras fechas el horario puede cambiar: consulta los avisos.</p>"""
 
@@ -230,7 +232,7 @@ def agenda(limite, r=""):
 <span class="ag-fecha" aria-hidden="true"><small>{DIAS_SEM[date(a1, m1, d1).weekday()]}</small><b>{d1}</b>{MESES[m1 - 1][:3]}</span>{dura}</div>
 <div class="ag-cuerpo"><p class="ag-grupo">{e(grupo)}</p><h3>{e(titulo)}</h3><p class="ag-rango">{ico("cal")}{rango} de {a1}</p>
 <div class="acc">{mas}<button type="button" class="ics" data-titulo="{e(titulo)}">{ico("cal")}Añadir al calendario<span class="solo">: {e(titulo)}</span></button></div></div></li>"""
-    return f'<ul class="agenda ag-rejilla" data-limite="{limite}">{tarjetas}</ul>'
+    return f'<ul class="agenda ag-rejilla" data-carrusel data-limite="{limite}">{tarjetas}</ul>'
 
 
 # ---------------------------------------------------------------- páginas
@@ -283,7 +285,7 @@ def inicio():
 
 <section class="seccion"><div class="ancho">
   <div class="sec-cab"><h2>Avisos de la parroquia</h2>{enlace("Todos los avisos", "avisos.html", r)}</div>
-  <ul class="avisos destacados">{"".join(tarjeta_aviso(a) for a in AVISOS[:3])}</ul>
+  <ul data-carrusel class="avisos destacados">{"".join(tarjeta_aviso(a) for a in AVISOS[:3])}</ul>
 </div></section>
 
 <section class="seccion piedra"><div class="ancho podcast">
@@ -302,7 +304,7 @@ def inicio():
 
 <section class="seccion"><div class="ancho">
   <div class="sec-cab"><h2>Una comunidad para cada edad</h2>{enlace("Ver todos los grupos", "grupos.html", r)}</div>
-  <div class="edades">
+  <div data-carrusel class="edades">
     <a href="grupos.html#ninos">{img("san-cristobal", "", r, "(min-width: 760px) 32vw, 100vw")}<h3>Niños</h3><p>Iniciación Cristiana y Grupo Lázaro.</p></a>
     <a href="grupos.html#jovenes">{img("jovenes", "", r, "(min-width: 760px) 32vw, 100vw")}<h3>Jóvenes</h3><p>LifeTeen, Light Up, Bartimeo, Effetá y Nicodemo.</p></a>
     <a href="grupos.html#adultos">{img("mision", "", r, "(min-width: 760px) 32vw, 100vw")}<h3>Adultos y familias</h3><p>Emaús, Acción Católica, matrimonios, novios y Cáritas.</p></a>
@@ -318,7 +320,7 @@ def inicio():
     <p class="botones"><a class="btn btn-rojo" href="colabora.html">Formas de colaborar</a></p></div>
 </div></section>
 
-<section class="seccion"><div class="ancho tres">
+<section class="seccion"><div class="ancho tres" data-carrusel>
   <div><h2>Reza con nosotros</h2><p>La meditación del día y las charlas, donde las escuches.</p><ul class="enlaces">
     <li>{enlace("Meditaciones en YouTube", P["youtube"], r)}</li><li>{enlace("Meditación en Spotify", P["spotify"], r)}</li><li>{enlace("Charlas de Acción Católica", P["ivoox"], r)}</li></ul></div>
   <div><h2>Seminario</h2><p>En el seminario de Getafe hay 5 chicos de la parroquia. Acompáñalos con tu oración.</p><ul class="enlaces"><li>{enlace("Web del seminario", "https://www.seminariodegetafe.es/", r)}</li></ul></div>
@@ -366,15 +368,15 @@ def horarios():
     semana = "".join(
         f'<div class="h-cat"><h3>{t}</h3><ul>' + "".join(f'<li><strong>{e(n)}</strong><p class="h-horas">{trozos(sem[n])}</p></li>' for n in l) + "</ul></div>"
         for t, l in SEMANA_GRUPOS)
-    chips = "".join(f'<a href="#{i}">{t}</a>' for i, t in [("misas", "Misas"), ("oracion", "Confesión y oración"), ("semana", "Actividades de la semana"), ("secretaria", "Secretaría")])
+    chips = "".join(f'<a href="#{i}">{t}</a>' for i, t in [("horario-misas", "Misas"), ("oracion", "Confesión y oración"), ("semana", "Actividades de la semana"), ("secretaria", "Secretaría")])
     cuerpo = cabecera("Horarios", "Misas, confesiones, oración y actividades de la semana.", "campana", alt="Campana de bronce junto a una puerta del templo") + f"""
 <nav class="chips" aria-label="En esta página"><div class="ancho">{chips}</div></nav>
-<section class="seccion" id="misas"><div class="ancho"><div class="sec-cab"><h2>Misas</h2><p class="sec-nota">Templo parroquial y monasterio del Santísimo Sacramento</p></div>{tabla_misas()}
+<section class="seccion" id="horario-misas"><div class="ancho"><div class="sec-cab"><h2>Misas</h2><p class="sec-nota">Templo parroquial y monasterio del Santísimo Sacramento</p></div>{tabla_misas()}
 <div class="fechas-esp"><p>{ico("cal")}<span><strong>1 de enero</strong>Misa de Año Nuevo a la 1:30</span></p><p>{ico("cal")}<span><strong>25 de diciembre</strong>Misa del Gallo a las 0:00</span></p></div></div></section>
 <section class="seccion piedra" id="oracion"><div class="ancho"><div class="sec-cab"><h2>Confesión y oración</h2><p class="sec-nota">Puede cambiar en verano, Navidad y Semana Santa.</p></div>
-<div class="h-cols">{oracion}</div></div></section>
+<div class="h-cols" data-carrusel>{oracion}</div></div></section>
 <section class="seccion" id="semana"><div class="ancho"><div class="sec-cab"><h2>Actividades de la semana</h2>{enlace("Ver todos los grupos", "grupos.html", "")}</div>
-<div class="h-cats">{semana}</div></div></section>
+<div class="h-cats" data-carrusel>{semana}</div></div></section>
 <section class="seccion piedra" id="secretaria"><div class="ancho"><div class="h-secre"><div><h2>Secretaría</h2><p>De lunes a viernes, de 17:00 a 19:00. Cerrada festivos y del 1 de julio al 31 de agosto.</p></div>
 <p class="botones"><a class="btn btn-rojo" href="tel:{P["tel"]}">{ico("tel")}Llamar al {P["telefono"]}</a><a class="btn btn-linea oscuro" href="mailto:{P["email"]}">Escribir un correo</a></p></div></div></section>"""
     pagina("horarios.html", "Horarios de misa y confesiones",
@@ -455,7 +457,7 @@ def grupos():
             sello = f'<span class="g-sello"><img src="assets/img/logos/{logo}.svg" alt="" width="56" height="56"></span>' if logo else ""
             items += (f'<li class="g-card" id="{g["id"]}"><div class="g-foto">{img(ref, alt, "", "(min-width: 1100px) 360px, (min-width: 700px) 45vw, 100vw")}'
                       f'<span class="g-etapa">{nombre}</span></div>{sello}'
-                      f'<div class="g-cuerpo"><h3>{e(g["nombre"])}</h3><p class="g-texto">{e(g["texto"])}</p>{cuando}{prox}'
+                      f'<div class="g-cuerpo"><h3>{e(g["nombre"])}</h3>{cuando}<button type="button" class="g-mas" aria-expanded="false">Ver más<span class="solo"> sobre {e(g["nombre"])}</span>{ico("chev")}</button><p class="g-texto">{e(g["texto"])}</p>{prox}'
                       f'<p class="g-acciones">{acciones}</p></div></li>')
         secciones += (f'<section class="etapa" id="{k}" data-etapa="{k}"><div class="etapa-cab"><h2>{nombre}</h2>'
                       f'<p>{INTRO_ETAPA[k]} <span class="etapa-n">{len(lista)} {"grupo" if len(lista) == 1 else "grupos"}</span></p></div>'
@@ -614,7 +616,7 @@ def legales():
 def indice_busqueda():
     import re as _re
     sin = lambda h: _re.sub(r"\s+", " ", _re.sub(r"<[^>]+>", " ", h)).strip()
-    I = [("Horarios de misa", "Misas de lunes a domingo, confesiones, rosario y adoración", "horarios.html#misas", "Página"),
+    I = [("Horarios de misa", "Misas de lunes a domingo, confesiones, rosario y adoración", "horarios.html#horario-misas", "Página"),
          ("Confesión y oración", "Confesiones, rosario, exposición del Santísimo, adoración nocturna", "horarios.html#oracion", "Horarios"),
          ("Actividades de la semana", "Catequesis, coro, costura, Cáritas, Emaús", "horarios.html#semana", "Horarios"),
          ("Secretaría", "Lunes a viernes de 17:00 a 19:00 · " + P["telefono"], "horarios.html#secretaria", "Horarios"),
@@ -633,7 +635,7 @@ def indice_busqueda():
          ("Podcast: Meditación del día", "YouTube, Spotify y charlas de Acción Católica en iVoox", "index.html", "Podcast")]
     I += [(g["nombre"], g["texto"] + " " + g.get("cuando", ""), f"grupos.html#{g['id']}", "Grupo") for g in D.GRUPOS]
     I += [(a["titulo"], fecha(a["fecha"], False) + " · " + a["categoria"] + " · " + sin(a["html"])[:160], f"avisos/{a['slug']}.html", "Aviso") for a in AVISOS]
-    SIN = {"horarios.html#misas": "misa misas hora eucaristia domingo",
+    SIN = {"horarios.html#horario-misas": "misa misas hora eucaristia domingo",
            "sacramentos.html#bautismo": "bautizo bautizar bebe niño padrinos",
            "sacramentos.html#matrimonio": "boda casarse casar novios cursillo prematrimonial",
            "sacramentos.html#comunion": "comunion primera catequesis niños",

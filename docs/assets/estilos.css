@@ -568,3 +568,109 @@ button:disabled { opacity: .55; cursor: not-allowed; translate: none; }
   .cm-ev { font-size: 0; height: .45rem; padding: 0; }
   .cm-sem span { font-size: .68rem; padding: .2rem 0; }
 }
+
+/* ============ Móvil: más contenido por pantalla ============ */
+.misas-tabs { display: none; }
+.g-mas { display: none; }
+.cab { transition: transform .35s var(--curva), box-shadow .3s var(--curva); }
+
+@media (max-width: 860px) {
+  /* Cabecera que se esconde al bajar */
+  .cab.oculta { transform: translateY(-100%); box-shadow: none; }
+  .chips, .filtros-fijos { transition: top .35s var(--curva); }
+  html.sin-cab .chips, html.sin-cab .filtros-fijos { top: 0; }
+
+  /* Portada: próxima misa en la primera pantalla */
+  .heroe-in { padding-block: 1.6rem 1.2rem; gap: 1.1rem; }
+  .heroe h1 { font-size: clamp(2.1rem, 9vw, 2.6rem); margin-bottom: .4rem; }
+  .heroe .tiempo { margin-bottom: .5rem; }
+  .heroe-texto > p:not(.tiempo, .botones) { display: none; }
+  .heroe .botones { gap: .5rem; }
+  .heroe .botones .btn { flex: 1; min-height: 2.8rem; padding-inline: .8rem; }
+  .proxima { padding: 1.1rem 1.2rem .6rem; }
+  .prox-hora { font-size: 3.4rem; }
+  .proxima ol li:nth-child(n+3) { display: none; }
+
+  /* Secciones algo más compactas */
+  .seccion { padding-block: clamp(2.4rem, 9vw, 3.2rem); }
+  .sec-cab { margin-bottom: 1rem; }
+
+  /* Filtro de grupos fijo bajo la cabecera */
+  .filtros { position: sticky; top: 5rem; z-index: 12; margin-inline: calc(-1 * var(--hueco)); padding: .6rem var(--hueco); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; background: rgb(255 253 250 / .92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--linea); }
+  .filtros button { flex: none; min-height: 2.5rem; }
+}
+
+@media (max-width: 760px) {
+  /* Misas por pestañas */
+  .misas-tabs { display: flex; gap: .35rem; margin-bottom: .8rem; padding: .3rem; border-radius: 999px; background: var(--celeste-claro); }
+  .misas-tabs button { flex: 1; min-height: 2.6rem; border: 0; border-radius: 999px; background: none; font-weight: 600; color: var(--suave); }
+  .misas-tabs button[aria-selected="true"] { background: var(--rojo); color: #fff; box-shadow: 0 4px 12px rgb(138 28 52 / .3); }
+  .misas.con-tabs .dia { display: none; }
+  .misas.con-tabs .dia.activa { display: block; border-top: 0; }
+}
+
+/* «Hoy»: misas que ya han pasado y la siguiente */
+.dia li.pasada time, .dia li.pasada span { opacity: .4; }
+.dia li.siguiente { position: relative; background: var(--celeste-claro); margin-inline: -.6rem; padding-inline: .6rem; border-radius: 8px; border-top-color: transparent; }
+.dia li.siguiente time { color: var(--rojo); }
+.dia li.siguiente::after { content: "Siguiente"; position: absolute; right: .6rem; top: 50%; translate: 0 -50%; padding: .1rem .55rem; border-radius: 999px; background: var(--rojo); color: #fff; font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+
+@media (max-width: 620px) {
+  /* Tarjetas de grupo compactas: foto a un lado, «Ver más» despliega el resto */
+  .g-rejilla { gap: .8rem; }
+  .g-card { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); border-radius: 12px; }
+  .g-card:hover { transform: none; }
+  .g-foto { aspect-ratio: auto; height: 100%; min-height: 7.5rem; }
+  .g-foto::after { background: linear-gradient(90deg, transparent 60%, rgb(43 12 21 / .2)); }
+  .g-etapa { display: none; }
+  .g-card > .g-sello { position: absolute; left: 4.1rem; top: .55rem; width: 2.6rem; height: 2.6rem; margin: 0; border-width: 1.5px; }
+  .g-sello img { width: 1.7rem; height: 1.7rem; }
+  .g-sello + .g-cuerpo h3, .g-cuerpo h3 { padding-right: 0; font-size: 1.22rem; margin-bottom: .35rem; }
+  .g-cuerpo, .g-foto + .g-cuerpo { padding: .8rem .9rem .8rem; }
+  .g-cuando { padding: .35rem .55rem; font-size: .88rem; margin-bottom: .3rem; }
+  .g-mas { display: inline-flex; align-items: center; gap: .25rem; align-self: flex-start; min-height: 2.4rem; padding: 0; border: 0; background: none; color: var(--rojo); font-weight: 600; font-size: .92rem; }
+  .g-mas .ico { width: 1rem; height: 1rem; transition: rotate .3s var(--curva); }
+  .g-mas[aria-expanded="true"] .ico { rotate: 180deg; }
+  .g-card:not(.abierta) :is(.g-texto, .g-prox, .g-acciones) { display: none; }
+  .g-card.abierta .g-texto { margin: .3rem 0 .6rem; font-size: .95rem; }
+  .g-card.abierta { grid-template-columns: 6.2rem minmax(0, 1fr); }
+  .etapa-cab { margin-bottom: 1rem; }
+  .etapa-cab p { font-size: .95rem; }
+
+  /* Carruseles horizontales: fechas, avisos destacados y edades */
+  [data-carrusel]:not([hidden]) { display: flex !important; gap: .9rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--hueco); margin-inline: calc(-1 * var(--hueco)); padding: .3rem var(--hueco) 1.2rem; scrollbar-width: none; overscroll-behavior-x: contain; }
+  [data-carrusel]::-webkit-scrollbar { display: none; }
+  [data-carrusel] > * { flex: 0 0 82%; scroll-snap-align: start; min-width: 0; }
+  [data-carrusel] > *:hover { transform: none; }
+  .edades[data-carrusel] img { aspect-ratio: 4 / 3; }
+  .carrusel-puntos { display: flex; justify-content: center; gap: .4rem; margin-top: -.3rem; }
+  .carrusel-puntos span { width: .45rem; height: .45rem; border-radius: 999px; background: var(--linea); transition: width .3s var(--curva), background-color .3s; }
+  .noche .carrusel-puntos span { background: rgb(255 255 255 / .25); }
+  .carrusel-puntos span.activo { width: 1.3rem; background: var(--rojo); }
+  .noche .carrusel-puntos span.activo { background: var(--oro); }
+}
+@media (min-width: 621px) { .carrusel-puntos { display: none; } }
+
+/* Orden del contenido de la tarjeta de grupo: en ordenador, texto antes del horario */
+.g-cuerpo h3 { order: 0; } .g-texto { order: 1; } .g-cuando { order: 2; } .g-prox { order: 3; } .g-acciones { order: 4; }
+@media (max-width: 620px) { .g-cuando { order: 1; } .g-mas { order: 2; } .g-texto { order: 3; } }
+
+@media (max-width: 620px) {
+  .quiero { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .6rem; row-gap: .6rem; }
+  .quiero a { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: .4rem; padding: .85rem .9rem; border: 1px solid var(--linea); border-radius: 10px; background: #fff; }
+  .quiero strong { font-size: 1.08rem; }
+  .quiero small { font-size: .84rem; line-height: 1.3; }
+  .quiero .ico { width: 1rem; height: 1rem; }
+  .edades[data-carrusel] img { aspect-ratio: 16 / 10; margin-bottom: .6rem; }
+  .edades h3 { font-size: 1.4rem; }
+  .donar > figure { display: none; }
+  .tres[data-carrusel] > div { flex-basis: 85%; padding: 1.2rem; border: 1px solid var(--linea); border-top: 3px solid var(--rojo); border-radius: 12px; background: #fff; }
+  .heroe .botones .btn { white-space: nowrap; font-size: .95rem; }
+}
+
+@media (max-width: 620px) {
+  .ancho[data-carrusel]:not([hidden]) { width: 100%; margin-inline: 0; }
+  .h-cols[data-carrusel] > *, .h-cats[data-carrusel] > * { flex-basis: 86%; }
+}
+
+.misas-tabs .es-hoy::after { content: ""; display: inline-block; width: .42rem; height: .42rem; margin-left: .35rem; border-radius: 50%; background: currentColor; vertical-align: middle; }
